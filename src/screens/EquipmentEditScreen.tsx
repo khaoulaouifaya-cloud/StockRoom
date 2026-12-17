@@ -8,29 +8,38 @@ import { categories } from '../data/categories';
 import { s } from '../theme';
 
 export const schema = Yup.object({
-  // TODO EXAM.4.1 Validate name and quantity.
-  // TODO EXAM.4.2 Validate categoryId and description.
+  name: Yup.string().trim().required('Name is required')
+    .min(3, 'Name must be at least 3 characters')
+    .max(80, 'Name must be at most 80 characters'),
+  quantity: Yup.string().required('Quantity is required')
+    .matches(/^[1-9][0-9]{0,2}$/, 'Enter a whole number from 1 to 999'),
+  categoryId: Yup.string().oneOf(categories.map(category => category.id), 'Choose a valid category')
+    .required('Category is required'),
+  description: Yup.string().max(300, 'Description must be at most 300 characters'),
+  available: Yup.boolean().required(),
 });
 
 function Fields() {
   const { values, setFieldValue } = useFormikContext<Values>();
   return <>
-    {/* TODO EXAM.4.3 Connect all text fields and the picker. */}
-    <Text>Fields pending</Text>
+    <AppFormField name="name" label="Name" />
+    <AppFormField name="quantity" label="Quantity" keyboardType="number-pad" />
+    <CategoryPicker value={values.categoryId} onChange={id => setFieldValue('categoryId', id)} />
+    <ErrorMessage name="categoryId" />
+    <AppFormField name="description" label="Description" multiline />
     <View style={s.line}>
       <Text style={[s.bold, s.fill]}>Available</Text>
-      {/* TODO EXAM.4.4 Control this switch from Formik. */}
-      <Switch accessibilityLabel="Available" value={false} />
+      <Switch accessibilityLabel="Available" value={values.available}
+        onValueChange={available => { void setFieldValue('available', available); }} />
     </View>
-    {/* TODO EXAM.4.5 Show category errors, enable validated submission and wire onSave below. */}
-    <Text>Save pending</Text>
+    <SubmitButton />
   </>;
 }
 
 type Props = { initial: Values; onSave: (values: Values) => void };
 export default function EquipmentEditScreen({ initial, onSave }: Props) {
   return <ScrollView keyboardShouldPersistTaps="handled">
-    <AppForm initial={initial} schema={schema} onSubmit={() => {}}>
+    <AppForm initial={initial} schema={schema} onSubmit={onSave}>
       <Fields />
     </AppForm>
   </ScrollView>;

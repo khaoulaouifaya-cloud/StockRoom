@@ -1,13 +1,37 @@
 import { blank, type Equipment, type Values } from './models/equipment';
 
 export function initialValues(item?: Equipment): Values {
-  // TODO EXAM.5.2 Populate all five fields when editing.
-  return blank;
+  if (!item) return blank;
+  return {
+    name: item.name,
+    quantity: String(item.quantity),
+    categoryId: item.categoryId,
+    description: item.description,
+    available: item.available,
+  };
 }
 
 export function save(items: Equipment[], values: Values, editId?: string): Equipment[] {
-  // TODO EXAM.5.1 Create a record with a unique, stable ID when editId is absent.
-  // TODO EXAM.5.3 Replace only the matching record immutably when editing.
-  // TODO EXAM.5.4 Normalize values and return the next inventory for immediate display.
-  return items;
+  const normalized = {
+    name: values.name.trim(),
+    quantity: Number(values.quantity),
+    categoryId: values.categoryId,
+    description: values.description,
+    available: values.available,
+  };
+
+  if (editId) {
+    if (!items.some(item => item.id === editId)) return items;
+    return items.map(item => item.id === editId ? { ...item, ...normalized } : item);
+  }
+
+  const baseId = `IT-${Date.now().toString(36).toUpperCase()}`;
+  let id = baseId;
+  let suffix = 1;
+  while (items.some(item => item.id === id)) {
+    id = `${baseId}-${suffix}`;
+    suffix += 1;
+  }
+
+  return [...items, { id, ...normalized }];
 }
